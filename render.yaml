@@ -1,0 +1,25 @@
+# Render Blueprint: backend uchun veb-xizmat (repo ildizida). Baza — Neon (yoki boshqa PostgreSQL), frontend — Vercel (alohida repo).
+# Batafsil qadamlar: docs/DEPLOY.md
+services:
+  - type: web
+    name: foodcrm-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TIMEZONE
+        value: Asia/Tashkent
+      # Frontend manzili (Vercel), masalan https://food-crm-frontend.vercel.app (oxirida "/" yo'q) — qo'lda to'ldiriladi
+      - key: ALLOWED_ORIGINS
+        sync: false
+      # Ilova ulanishi: cheklangan `foodcrm_app` roli (RLS ta'sirida)
+      - key: DATABASE_URL
+        sync: false
+      # Migratsiyalar uchun: baza egasi, to'g'ridan-to'g'ri (pooler'siz) ulanish. Server ishga tushganda migratsiyani o'zi bajaradi
+      - key: MIGRATION_DATABASE_URL
+        sync: false
